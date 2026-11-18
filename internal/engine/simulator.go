@@ -9,11 +9,12 @@ import (
 type Simulator struct{}
 
 type SimulatedWorld struct {
-	RoomExits      []Direction
-	HallExits      []Direction
-	MaxRoomSpacing int
-	RoomExitsCount int
-	HallExitsCount int
+	RoomExits       []Direction
+	HallExits       []Direction
+	ExitCountsArray []int
+	MaxRoomSpacing  int
+	RoomExitsCount  int
+	HallExitsCount  int
 }
 
 type SimulatedRoomStats struct {
@@ -61,10 +62,14 @@ func (s Simulator) SimulateRooms(roomCount int) {
 	}
 
 	fmt.Println()
+	fmt.Println("Visual Exit Layout")
+	fmt.Println(world.ExitCountsArray)
+
+	fmt.Println()
 	fmt.Printf("Total Rooms: %d\n", roomCount)
 	fmt.Printf("Total Exits: %d\n", world.RoomExitsCount)
 	fmt.Printf("Total Halls: %d\n", world.HallExitsCount)
-	fmt.Printf("Avg Exits: %0.2f per room\n\n", float64(roomCounts)/float64(roomCount))
+	fmt.Printf("  Avg Exits: %0.2f per room\n\n", float64(roomCounts)/float64(roomCount))
 	fmt.Printf(
 		"Avg Room Spacing: %3d (avg # of 1-exit rooms until a multi-exit room)\n",
 		roomSpacingSum/len(r.SingleExitRuns),
@@ -126,12 +131,27 @@ func (s Simulator) GenerateWorld(size int) SimulatedWorld {
 		copy(hallExits[i*4:], h)
 	}
 
+	exitCountArray := make([]int, size)
+	for i, k := 0, 0; i < len(roomExits); i, k = i+4, k+1 {
+		count := 0
+		for k := range roomExits[i : i+4] {
+			if roomExits[i+k] > 0 {
+				count++
+			}
+			if hallExits[i+k] > 0 {
+				count++
+			}
+		}
+		exitCountArray[k] = count
+	}
+
 	return SimulatedWorld{
-		RoomExits:      roomExits,
-		HallExits:      hallExits,
-		MaxRoomSpacing: maxRoomSpacing,
-		RoomExitsCount: totalRoomExits,
-		HallExitsCount: totalHallExits,
+		RoomExits:       roomExits,
+		HallExits:       hallExits,
+		MaxRoomSpacing:  maxRoomSpacing,
+		RoomExitsCount:  totalRoomExits,
+		HallExitsCount:  totalHallExits,
+		ExitCountsArray: exitCountArray,
 	}
 }
 
