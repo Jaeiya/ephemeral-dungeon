@@ -41,7 +41,7 @@ func (t Tender) String() string {
 	first := true
 
 	for _, d := range t.Denominations() {
-		if d.Value == 0 {
+		if d.Value == 0 && first {
 			continue
 		}
 		if !first {
