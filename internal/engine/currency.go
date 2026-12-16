@@ -47,9 +47,9 @@ func (t Tender) String() string {
 		if !first {
 			sb.WriteString(", ")
 		}
-		sb.WriteString(d.Name)
-		sb.WriteString(": ")
 		sb.Write(strconv.AppendInt(num[:0], int64(d.Value), 10))
+		sb.WriteString(" ")
+		sb.WriteString(d.Name)
 		first = false
 	}
 	return sb.String()
