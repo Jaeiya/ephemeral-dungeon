@@ -1,5 +1,10 @@
 package engine
 
+import (
+	"strconv"
+	"strings"
+)
+
 var coinExchangeRates = []struct {
 	value int
 	name  string
@@ -26,6 +31,28 @@ func NewTender(amount int) Tender {
 		panic("currency::tender amount cannot be negative")
 	}
 	return Tender{amount}
+}
+
+func (t Tender) String() string {
+	var sb strings.Builder
+	sb.Grow(60)
+
+	var num [20]byte
+	first := true
+
+	for _, d := range t.Denominations() {
+		if d.Value == 0 {
+			continue
+		}
+		if !first {
+			sb.WriteString(", ")
+		}
+		sb.WriteString(d.Name)
+		sb.WriteString(": ")
+		sb.Write(strconv.AppendInt(num[:0], int64(d.Value), 10))
+		first = false
+	}
+	return sb.String()
 }
 
 // Add adds amount as the lowest denomination, to tender
