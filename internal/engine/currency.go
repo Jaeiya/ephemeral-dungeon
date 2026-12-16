@@ -21,20 +21,39 @@ type Tender struct {
 	amount int
 }
 
-func NewTender(v int) Tender {
-	return Tender{v}
+func NewTender(amount int) Tender {
+	if amount < 0 {
+		panic("currency::tender amount cannot be negative")
+	}
+	return Tender{amount}
 }
 
-func (t *Tender) Add(v Tender) {
-	if v.amount < 0 {
-		panic("currency::adding negative values is not allowed")
+// Add adds amount as the lowest denomination, to tender
+func (t *Tender) Add(amount int) {
+	if amount < 0 {
+		panic("currency::adding negative values is an anti-pattern")
 	}
+	t.amount += amount
+}
+
+func (t *Tender) AddTender(v Tender) {
 	t.amount += v.amount
 }
 
-func (t *Tender) Subtract(v Tender) {
-	if v.amount > t.amount {
-		panic("currency::subtracting more than balance not allowed")
+// Subtract subtracts amount as the lowest denomination, from tender
+func (t *Tender) Subtract(amount int) {
+	if amount < 0 {
+		panic("currency::subtracting a negative amount is an anti-pattern")
+	}
+	if t.amount < amount {
+		panic("currency::cannot subtract into a negative balance")
+	}
+	t.amount -= amount
+}
+
+func (t *Tender) SubtractTender(v Tender) {
+	if t.amount < v.amount {
+		panic("currency::cannot subtract into a negative balance")
 	}
 	t.amount -= v.amount
 }
