@@ -48,7 +48,8 @@ func RelativeChance(primary, secondary int) bool {
 
 	var chance float64
 	f1, f2 := float64(primary), float64(secondary)
-	pivot := 0.5
+
+	pivot := 0.5 // the chance when both stats are even
 
 	switch {
 	case (f1 == 0 && f2 == 0) || f1 == f2:
