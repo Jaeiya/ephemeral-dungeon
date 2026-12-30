@@ -240,46 +240,36 @@ func (s Simulator) GenerateHallStats(halls []Direction, worldSize int) Simulated
 
 func (s Simulator) SimulateXp(levelCap, xpStart int, rate float64) {
 	levelXp := s.GenerateXpLevels(levelCap, xpStart, rate)
-
 	fmt.Printf("\n")
 
-	distMap := make(map[int]int, len(levelXp))
+	minGain := levelXp[1] - levelXp[0]
+	maxGain := 0
+	gainSum := 0
+
 	for level := range levelCap {
+		if level == 0 {
+			continue
+		}
 		if level+1 >= levelCap {
 			break
 		}
-		distMap[level] = levelXp[level+1] - levelXp[level]
+		gain := levelXp[level+1] - levelXp[level]
+		if gain < minGain {
+			minGain = gain
+		}
+		if gain > maxGain {
+			maxGain = gain
+		}
+		gainSum += gain
 	}
 
-	distSum := 0
-	distCount := 0
-	minXpGain := distMap[1]
-	maxXpGain := 0
-	for d := range len(distMap) {
-		// level 0 is always the base xp
-		if d == 0 {
-			continue
-		}
-		if d+1 >= len(distMap) {
-			break
-		}
-		diff := distMap[d+1] - distMap[d]
-		if diff < minXpGain {
-			minXpGain = diff
-		}
-		if diff > maxXpGain {
-			maxXpGain = diff
-		}
-		distSum += diff
-		distCount++
-	}
+	avgGain := float64(gainSum) / float64(levelCap)
 
 	fmt.Println()
-
 	fmt.Printf("XP Gain Factor: %0.2f\n", rate)
-	fmt.Printf("Max XP Gain: %d/level\n", maxXpGain)
-	fmt.Printf("Min XP Gain: %d/level\n", minXpGain)
-	fmt.Printf("Avg XP Gain: %0.2f/level\n", float64(distSum)/float64(distCount))
+	fmt.Printf("Max XP Gain: %d/level\n", maxGain)
+	fmt.Printf("Min XP Gain: %d/level\n", minGain)
+	fmt.Printf("Avg XP Gain: %0.2f/level\n", avgGain)
 	fmt.Printf("Level %d XP: %d\n", levelCap, levelXp[levelCap-1])
 	fmt.Println()
 
