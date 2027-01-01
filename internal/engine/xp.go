@@ -21,7 +21,7 @@ func CalcMonsterXp(playerLevel, monsterLevel, monsterXp int) int {
 	}
 
 	levelRatio := float64(monsterLevel) / float64(playerLevel)
-	return int(math.Floor(levelRatio * float64(monsterXp)))
+	return int((levelRatio * float64(monsterXp)))
 }
 
 // CalcXPToLevel calculates the XP required to go from
