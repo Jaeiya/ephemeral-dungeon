@@ -11,6 +11,10 @@ func CalcXP(level, baseXP int, rate float64) int {
 	return baseXP + int(math.Pow(float64(level), rate+1))
 }
 
+// CalcMonsterXp calculates the XP awarded for defeating a monster based on
+// the level difference between the player and the monster. XP increases
+// linearly when defeating higher-level monsters and decreases linearly
+// when defeating lower-level monsters.
 func CalcMonsterXp(playerLevel, monsterLevel, monsterXp int) int {
 	// How quickly diminishing returns add up when a player out-levels a
 	// monster. Larger = faster reduction. At 0.15, the player has ~5
