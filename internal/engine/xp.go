@@ -1,6 +1,8 @@
 package engine
 
-import "math"
+import (
+	"math"
+)
 
 // CalcXP calculates the XP required for a level using a power curve.
 //
@@ -10,18 +12,24 @@ func CalcXP(level, baseXP int, rate float64) int {
 }
 
 func CalcMonsterXp(playerLevel, monsterLevel, monsterXp int) int {
-	// How quickly diminishing returns add up when a player
-	// out-levels a monster. Larger = quicker. At 0.15, the
-	// the player has 5 levels of meaningful xp gains
-	// above the monster level.
-	const deprecator = 0.15
+	// How quickly diminishing returns add up when a player out-levels a
+	// monster. Larger = faster reduction. At 0.15, the player has ~5
+	// levels of meaningful XP gains above the monster level.
+	const xpReducer = 0.15
 
-	if playerLevel > monsterLevel {
-		return max(0, int(float64(monsterXp)*(1-(float64(playerLevel-monsterLevel)*deprecator))))
+	// How quickly xp increases when a monster out-levels a player.
+	// Larger = faster gains. At 0.30 & a 5 level difference, the
+	// player will gain 2.5x the normal XP.
+	const xpMultiplier = 0.30
+
+	switch {
+	case playerLevel > monsterLevel:
+		return max(0, int(float64(monsterXp)*(1-(float64(playerLevel-monsterLevel)*xpReducer))))
+	case monsterLevel > playerLevel:
+		return monsterXp + int(float64(monsterXp)*float64(monsterLevel-playerLevel)*xpMultiplier)
+	default:
+		return monsterXp
 	}
-
-	levelRatio := float64(monsterLevel) / float64(playerLevel)
-	return int((levelRatio * float64(monsterXp)))
 }
 
 // CalcXPToLevel calculates the XP required to go from
